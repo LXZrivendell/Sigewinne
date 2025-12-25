@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商购物系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>🛒 电商购物</h1>
+            </div>
+            <div class="nav-menu">
+                <input type="text" id="searchInput" placeholder="搜索商品..." class="search-input">
+                <button onclick="searchProducts()" class="btn btn-search">搜索</button>
+                <a href="#" onclick="showCart()" class="nav-link">
+                    购物车 <span id="cartCount" class="badge">0</span>
+                </a>
+                <a href="#" onclick="showOrders()" class="nav-link">我的订单</a>
+                <span id="userInfo" class="nav-link"></span>
+                <button id="loginBtn" onclick="showLoginModal()" class="btn btn-primary">登录</button>
+                <button id="logoutBtn" onclick="logout()" class="btn btn-secondary" style="display:none;">登出</button>
+                <button id="adminBtn" onclick="showAdminPanel()" class="btn btn-admin" style="display:none;">管理后台</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 分类导航 -->
+    <div class="category-bar" id="categoryBar">
+        <div class="container">
+            <button onclick="loadProducts()" class="category-btn active">全部商品</button>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container main-content">
+        <!-- 商品列表 -->
+        <div id="productList" class="product-grid"></div>
+        
+        <!-- 分页 -->
+        <div id="pagination" class="pagination"></div>
+
+        <!-- 购物车 -->
+        <div id="cartSection" class="section" style="display:none;">
+            <h2>购物车</h2>
+            <div id="cartItems"></div>
+            <div class="cart-summary">
+                <p>总计: ¥<span id="cartTotal">0.00</span></p>
+                <button onclick="checkout()" class="btn btn-primary btn-large">结算</button>
+            </div>
+        </div>
+
+        <!-- 订单列表 -->
+        <div id="ordersSection" class="section" style="display:none;">
+            <h2>我的订单</h2>
+            <div id="ordersList"></div>
+        </div>
+
+        <!-- 商品详情 -->
+        <div id="productDetail" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeProductDetail()">&times;</span>
+                <div id="productDetailContent"></div>
+                <div id="commentsSection">
+                    <h3>商品留言</h3>
+                    <div id="commentsList"></div>
+                    <div class="comment-form">
+                        <textarea id="commentContent" placeholder="请输入留言内容..." rows="4"></textarea>
+                        <div id="anonymousInputs" style="display:none;">
+                            <input type="text" id="commentNickname" placeholder="昵称" class="form-input">
+                            <div class="captcha-group">
+                                <img id="commentCaptchaImg" src="" alt="验证码" onclick="refreshCaptcha('comment')">
+                                <input type="text" id="commentCaptcha" placeholder="验证码" class="form-input">
+                            </div>
+                        </div>
+                        <button onclick="submitComment()" class="btn btn-primary">提交留言</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 登录/注册模态框 -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content modal-small">
+                <span class="close" onclick="closeLoginModal()">&times;</span>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('login')">登录</button>
+                    <button class="tab-btn" onclick="showTab('register')">注册</button>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div id="loginForm" class="tab-content">
+                    <h2>用户登录</h2>
+                    <form onsubmit="login(event)">
+                        <input type="text" id="loginUsername" placeholder="用户名" required class="form-input">
+                        <input type="password" id="loginPassword" placeholder="密码" required class="form-input">
+                        <div class="captcha-group">
+                            <img id="loginCaptchaImg" src="" alt="验证码" onclick="refreshCaptcha('login')">
+                            <input type="text" id="loginCaptcha" placeholder="验证码" required class="form-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">登录</button>
+                    </form>
+                </div>
+
+                <!-- 注册表单 -->
+                <div id="registerForm" class="tab-content" style="display:none;">
+                    <h2>用户注册</h2>
+                    <form onsubmit="register(event)">
+                        <input type="text" id="regUsername" placeholder="用户名" required class="form-input">
+                        <input type="password" id="regPassword" placeholder="密码" required class="form-input">
+                        <input type="email" id="regEmail" placeholder="邮箱" required class="form-input">
+                        <button type="submit" class="btn btn-primary btn-block">注册</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员后台 -->
+        <div id="adminPanel" class="modal" style="display:none;">
+            <div class="modal-content modal-large">
+                <span class="close" onclick="closeAdminPanel()">&times;</span>
+                <h2>管理员后台</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showAdminTab('users')">用户管理</button>
+                    <button class="tab-btn" onclick="showAdminTab('products')">商品管理</button>
+                    <button class="tab-btn" onclick="showAdminTab('orders')">订单管理</button>
+                    <button class="tab-btn" onclick="showAdminTab('comments')">留言管理</button>
+                </div>
+                <div id="adminContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 电商购物系统. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
